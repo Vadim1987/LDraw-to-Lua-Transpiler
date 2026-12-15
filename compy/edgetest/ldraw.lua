@@ -5,7 +5,9 @@
 -- file holds only what is shared across passes: the namespace,
 -- frame math, and a BFC default table that passes can copy.
 
-compy = { }
+-- Compy gives every program its compy namespace, with the
+-- platform's input, terminal and graphics in it; the runtime
+-- adds to it and does not replace it
 compy.ldraw = { }
 
 -- Parts membership. Filled by detect_parts at startup; used
