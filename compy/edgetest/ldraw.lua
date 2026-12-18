@@ -118,3 +118,55 @@ INDEXED_PLACEMENTS = {
   mirrorUD = 2, 
   mirrorNS = 4
 }
+
+-- For each placement, the subfile's matrix from the parent's
+-- M and the placement's own arguments
+
+local TURNS = { }
+
+function TURNS.placeN(M)
+  return M
+end
+
+function TURNS.place(M, i)
+  return compy.ldraw.orthogonal_m(i):mul(M)
+end
+
+function TURNS.stretch(M, ...)
+  return Mat.diag(...):mul(M)
+end
+
+function TURNS.twist(M, ...)
+  return compy.ldraw.twist_m(...):mul(M)
+end
+
+function TURNS.ref(M, ...)
+  return compy.ldraw.ref_m(...):mul(M)
+end
+
+-- The named placements, placeS and the like, are place with a
+-- fixed orthogonal base
+local function indexed(i)
+  return function(M)
+    return TURNS.place(M, i)
+  end
+end
+
+for name, i in pairs(INDEXED_PLACEMENTS) do
+  TURNS[name] = indexed(i)
+end
+
+-- The placement callbacks of a pass. Each works out the
+-- subfile's frame and calls enter(sub, q, M, T, W), which does
+-- the pass's own work.
+
+function compy.ldraw.placements(enter)
+  local callbacks = { }
+  for name, turn in pairs(TURNS) do
+    callbacks[name] = function(M, T, W, sub, q, x, y, z, ...)
+      local t = compy.ldraw.step_t(M, T, x, y, z)
+      enter(sub, q, turn(M, ...), t, W)
+    end
+  end
+  return callbacks
+end
