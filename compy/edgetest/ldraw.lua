@@ -45,6 +45,12 @@ function compy.ldraw.step_t(m, t, x, y, z)
   return s
 end
 
+-- Build the matrix of orthogonal base i.
+
+function compy.ldraw.orthogonal_m(i)
+  return Mat.unit(3):orthogonal3(i)
+end
+
 -- Build the twist matrix for parameters (a, c).
 
 function compy.ldraw.twist_m(a, c)

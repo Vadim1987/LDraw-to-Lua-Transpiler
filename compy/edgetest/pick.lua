@@ -104,7 +104,7 @@ end
 
 PICK_CALLBACKS.place = function(M, T, W, sub, q, x, y, z, i)
   if sub then
-    call_sub_ortho(sub, q, M:orthogonal3(i),
+    call_sub_ortho(sub, q, L.orthogonal_m(i):mul(M),
       L.step_t(M, T, x, y, z), W)
   end
 end

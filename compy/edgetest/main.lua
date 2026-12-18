@@ -189,7 +189,7 @@ end
 
 local function draw_place(M, T, W, sub, q, x, y, z, i)
   if sub then
-    sub(q, M:orthogonal3(i),
+    sub(q, compy.ldraw.orthogonal_m(i):mul(M),
       compy.ldraw.step_t(M, T, x, y, z), W)
   end
 end
