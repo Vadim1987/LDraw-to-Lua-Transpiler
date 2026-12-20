@@ -111,11 +111,11 @@ end
 -- own callback table; this constant only fixes the names.
 
 INDEXED_PLACEMENTS = {
-  placeS = 5, 
-  placeW = 17, 
+  placeS = 5,
+  placeW = 17,
   placeE = 20,
-  mirrorEW = 1, 
-  mirrorUD = 2, 
+  mirrorEW = 1,
+  mirrorUD = 2,
   mirrorNS = 4
 }
 
