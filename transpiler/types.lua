@@ -97,6 +97,63 @@ local function handle_invertnext()
   INVERT_NEXT = true
 end
 
+-- Whether the lines being read are inside a planar texture, and
+-- whether they are its fallback.
+
+local IN_TEXTURE = false
+local IN_FALLBACK = false
+
+-- Emit !TEXMAP START PLANAR: three points and an image file.
+-- M and T are passed as the points are in the file's frame.
+
+local function emit_texmap(rest)
+  local tokens = tokenize(rest)
+  local args = { "M", "T", string.format("%q", tokens[10]) }
+  for i = 1, 9 do
+    table.insert(args, fmt_num(tonumber(tokens[i])))
+  end
+  emit_call("TEXMAP_PLANAR", args)
+  IN_TEXTURE = true
+end
+
+-- Build a handler for a line that goes with a texture. Such a
+-- line stays a comment if the texture is not a planar one.
+
+local function make_texture_handler(handle)
+  return function(text)
+    if IN_TEXTURE then
+      handle(text)
+    else
+      emit_comment(text)
+    end
+  end
+end
+
+-- What follows "!:" is geometry for programs that do show
+-- textures.
+
+local function emit_textured(text)
+  process_line(text:match("^!:(.*)$"))
+end
+
+-- What follows FALLBACK is for programs that do not show them.
+
+local function start_fallback()
+  IN_FALLBACK = true
+end
+
+local function emit_texmap_end()
+  emit_call("TEXMAP_END", { })
+  IN_TEXTURE, IN_FALLBACK = false, false
+end
+
+-- Whether to leave out the line: all of a fallback, up to the
+-- end of the texture.
+
+local function is_skipped(line)
+  return IN_FALLBACK and not line:match("^0%s+!TEXMAP%s+END")
+end
+
 -- Type 0 patterns as two parallel tables. Adding another meta
 -- pattern is one line in each table.
 
@@ -114,6 +171,10 @@ local META_PATTERN = {
   "^!COLOUR%s+(.*)$",
   "^!LEOCAD%s+GROUP%s+BEGIN%s+(.*)$",
   "^!LEOCAD%s+GROUP%s+END%s*$",
+  "^!TEXMAP%s+START%s+PLANAR%s+(.*)$",
+  "^!TEXMAP%s+FALLBACK%s*$",
+  "^!TEXMAP%s+END%s*$",
+  "^!:.*$",
   "^BFC%s+CERTIFY%s+CW%s*$",
   "^BFC%s+CERTIFY%s+CCW%s*$",
   "^BFC%s+CERTIFY%s*$",
@@ -143,6 +204,10 @@ local META_HANDLER = {
   emit_colour,
   make_text_emitter("GROUP_BEGIN"),
   make_nullary_emitter("GROUP_END"),
+  emit_texmap,
+  make_texture_handler(start_fallback),
+  make_texture_handler(emit_texmap_end),
+  make_texture_handler(emit_textured),
   make_bfc_const("BFC_CERTIFY", -1),
   make_bfc_const("BFC_CERTIFY", 1),
   make_bfc_const("BFC_CERTIFY", 1),
@@ -485,7 +550,7 @@ function process_line(line)
   local trimmed = line:match("^%s*(.-)%s*$")
   if trimmed == "" then
     emit_blank()
-  else
+  elseif not is_skipped(trimmed) then
     dispatch_line(trimmed)
   end
 end

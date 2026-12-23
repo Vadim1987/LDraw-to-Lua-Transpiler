@@ -72,6 +72,14 @@ LeoCAD's groups become calls around what is in them:
 `GROUP_BEGIN("Minifig #1")`, and `0 !LEOCAD GROUP END` becomes
 `GROUP_END()`.
 
+A planar texture, `0 !TEXMAP START PLANAR`, becomes
+`TEXMAP_PLANAR(M, T, "image.png", ...)` with its three points,
+and `0 !TEXMAP END` becomes `TEXMAP_END()`. What is placed or
+drawn between them has the texture. The fallback of a planar
+texture is left out. Cylindrical and spherical textures stay
+comments, and their fallback is used. `!TEXMAP NEXT` stays a
+comment too, and what follows it has no texture.
+
 ## Runtime
 
 `compy/edgetest/ldraw.lua` owns LDraw tree traversal. It
