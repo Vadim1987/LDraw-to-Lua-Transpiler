@@ -443,6 +443,18 @@ local function dispatch_line(trimmed)
   end
 end
 
+-- Process the first line of a file, which holds the file's
+-- description. A model may have none.
+
+function process_title(line)
+  local text = line:match("^%s*0%s+(%S.-)%s*$")
+  if text then
+    emit_call("descr", { string.format("%q", text) })
+  else
+    process_line(line)
+  end
+end
+
 -- Process one input line: blank lines collapse via emit_blank,
 -- non-blank lines go through dispatch_line.
 

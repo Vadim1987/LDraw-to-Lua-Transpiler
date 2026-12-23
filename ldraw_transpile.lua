@@ -50,8 +50,10 @@ end
 
 function transpile_lines(lines)
   out = { "local MAIN_COLOR, M, T, W = ..." }
+  local process = process_title
   for _, line in ipairs(lines) do
-    process_line(line)
+    process(line)
+    process = process_line
   end
   return out
 end

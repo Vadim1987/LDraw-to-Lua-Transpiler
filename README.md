@@ -56,6 +56,10 @@ on for `BFC_NOCERTIFY`, `BFC_CLIP`, `BFC_NOCLIP`. The
 `BFC_INVERT(...)`. Both spec orderings of `CW CLIP` /
 `CLIP CW` are accepted.
 
+The first line of an LDraw file is its description. It becomes
+`descr("Brick  2 x  4")`. A file without a description has no
+`descr` call.
+
 ## Runtime
 
 `compy/edgetest/ldraw.lua` owns LDraw tree traversal. It

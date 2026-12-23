@@ -81,6 +81,7 @@ DETECT_CALLBACKS.PRINT = ignore
 DETECT_CALLBACKS.CATEGORY = ignore
 DETECT_CALLBACKS.PREVIEW = ignore
 DETECT_CALLBACKS.KEYWORD = ignore
+DETECT_CALLBACKS.descr = ignore
 
 for k, v in pairs(BFC_DEFAULTS) do
   DETECT_CALLBACKS[k] = v
@@ -251,6 +252,7 @@ DRAW_CALLBACKS.PRINT = ignore
 DRAW_CALLBACKS.CATEGORY = ignore
 DRAW_CALLBACKS.PREVIEW = ignore
 DRAW_CALLBACKS.KEYWORD = ignore
+DRAW_CALLBACKS.descr = ignore
 
 for name, i in pairs(INDEXED_PLACEMENTS) do
   DRAW_CALLBACKS[name] = make_draw_indexed(i)
