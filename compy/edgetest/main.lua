@@ -64,6 +64,7 @@ DETECT_CALLBACKS.mirrorUD = ignore
 DETECT_CALLBACKS.mirrorNS = ignore
 DETECT_CALLBACKS.stretch = ignore
 DETECT_CALLBACKS.twist = ignore
+DETECT_CALLBACKS.rot = ignore
 DETECT_CALLBACKS.ref = ignore
 DETECT_CALLBACKS.edge = ignore
 DETECT_CALLBACKS.line = ignore
@@ -219,6 +220,13 @@ local function draw_twist(M, T, W, sub, q, x, y, z, a, c)
   end
 end
 
+local function draw_rot(M, T, W, sub, q, x, y, z, ...)
+  if sub then
+    sub(q, compy.ldraw.rot_m(...):mul(M),
+      compy.ldraw.step_t(M, T, x, y, z), W)
+  end
+end
+
 local function draw_ref(M, T, W, sub, q, x, y, z,
     a, b, c, d, e, f, g, h, i)
   if sub then
@@ -235,6 +243,7 @@ DRAW_CALLBACKS.placeN = draw_placeN
 DRAW_CALLBACKS.place = draw_place
 DRAW_CALLBACKS.stretch = draw_stretch
 DRAW_CALLBACKS.twist = draw_twist
+DRAW_CALLBACKS.rot = draw_rot
 DRAW_CALLBACKS.ref = draw_ref
 DRAW_CALLBACKS.edge = draw_edge
 DRAW_CALLBACKS.line = draw_line

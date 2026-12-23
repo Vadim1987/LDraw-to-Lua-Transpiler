@@ -110,6 +110,13 @@ PICK_CALLBACKS.place = function(M, T, W, sub, q, x, y, z, i)
   end
 end
 
+PICK_CALLBACKS.rot = function(M, T, W, sub, q, x, y, z, ...)
+  if sub then
+    call_sub_ortho(sub, q, L.rot_m(...):mul(M),
+      L.step_t(M, T, x, y, z), W)
+  end
+end
+
 -- Build a pick placement closure that calls PICK_CALLBACKS.place with a
 -- fixed orthogonal_base index. Used to materialise placeS/W/E
 -- and mirrorEW/UD/NS from INDEXED_PLACEMENTS.

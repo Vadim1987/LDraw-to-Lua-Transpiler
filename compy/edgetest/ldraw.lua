@@ -61,6 +61,17 @@ function compy.ldraw.twist_m(a, c)
   })
 end
 
+-- Build the matrix of a rotation from the imaginary part of its
+-- unit quaternion. The real part is not negative. Rounding may
+-- make the sum of squares a little more than 1, for a half
+-- turn. Mat.rot is for column vectors, and Vec:tr takes rows,
+-- so it gets the quaternion of the opposite turn.
+
+function compy.ldraw.rot_m(x, y, z)
+  local square = math.max(0, 1 - (x * x + y * y + z * z))
+  return Mat.rot(math.sqrt(square), -x, -y, -z)
+end
+
 -- Build the general reference matrix from 9 LDraw entries.
 
 function compy.ldraw.ref_m(a, b, c, d, e, f, g, h, i)
@@ -138,6 +149,10 @@ end
 
 function TURNS.twist(M, ...)
   return compy.ldraw.twist_m(...):mul(M)
+end
+
+function TURNS.rot(M, ...)
+  return compy.ldraw.rot_m(...):mul(M)
 end
 
 function TURNS.ref(M, ...)

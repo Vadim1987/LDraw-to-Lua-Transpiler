@@ -11,6 +11,7 @@ optional back-face culling.
     transpiler/
       util.lua
       emit.lua
+      rotation.lua
       types.lua
       colors.lua
       base64.lua
@@ -55,6 +56,12 @@ on for `BFC_NOCERTIFY`, `BFC_CLIP`, `BFC_NOCLIP`. The
 `INVERTNEXT` meta wraps the next Type 1 dispatch in
 `BFC_INVERT(...)`. Both spec orderings of `CW CLIP` /
 `CLIP CW` are accepted.
+
+A Type 1 matrix that is a rotation, and none of the shorter
+forms, becomes `rot(M, T, W, sub, colour, tx, ty, tz, x, y, z)`,
+where x, y, z is the imaginary part of the rotation's unit
+quaternion. Its real part, `sqrt(1 - x * x - y * y - z * z)`, is
+worked out at run time.
 
 The first line of an LDraw file is its description. It becomes
 `descr("Brick  2 x  4")`. A file without a description has no

@@ -29,6 +29,7 @@ require "transpiler.colors"
 color_id = { }
 require "transpiler.ldraw_color_id"
 require "orthogonal_bases"
+require "transpiler.rotation"
 require "transpiler.types"
 require "transpiler.base64"
 require "transpiler.mpd"

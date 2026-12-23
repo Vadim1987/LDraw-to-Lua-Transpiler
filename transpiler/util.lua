@@ -8,16 +8,22 @@
 out = { }
 
 -- Format a number as a compact string: integer when the value
--- is integral, otherwise a fixed-point form with trailing zeros
--- stripped.
+-- is integral, otherwise a fixed-point form of at most that
+-- many decimals, with trailing zeros stripped.
 
-function fmt_num(n)
+function fmt_decimals(n, decimals)
   if n == math.floor(n) then
     return tostring(math.floor(n))
   end
-  local s = string.format("%.4f", n)
+  local s = string.format("%." .. decimals .. "f", n)
   s = s:gsub("0+$", ""):gsub("%.$", "")
   return s
+end
+
+-- Format a number with the decimals that most of them have.
+
+function fmt_num(n)
+  return fmt_decimals(n, 4)
 end
 
 -- Split a line into whitespace-delimited tokens.

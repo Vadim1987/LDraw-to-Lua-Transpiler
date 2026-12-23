@@ -326,13 +326,32 @@ local function emit_stretch(m, args)
   emit_type1_call("stretch", args)
 end
 
--- Emit a twist call if the matrix has the twist shape, or a
--- ref call with all nine matrix coefficients otherwise.
+-- Decimals of a quaternion's parts. The runtime works out the
+-- real part from the others. Near a half turn it is close to 0,
+-- and then their rounding error grows to its square root.
 
-local function emit_twist_or_ref(m, args)
+local ROT_DECIMALS = 8
+
+-- Emit rot(... x, y, z) for a rotation matrix, with the
+-- imaginary part of its unit quaternion.
+
+local function emit_rot(m, args)
+  for _, part in ipairs({ rotation_quaternion(m) }) do
+    table.insert(args, fmt_decimals(part, ROT_DECIMALS))
+  end
+  emit_type1_call("rot", args)
+end
+
+-- Emit a twist call if the matrix has the twist shape, a rot
+-- call if it is another rotation, or a ref call with all nine
+-- matrix coefficients otherwise.
+
+local function emit_general(m, args)
   if is_twist(m) then
     insert_nums(args, m[1], m[3])
     emit_type1_call("twist", args)
+  elseif is_rotation(m) then
+    emit_rot(m, args)
   else
     insert_all(args, m, 1, 9)
     emit_type1_call("ref", args)
@@ -357,7 +376,7 @@ end
 
 -- Emit a Type 1 line: dispatch in order of specificity from
 -- identity, through named and generic orthogonal, diagonal
--- stretch, twist, and the general ref form.
+-- stretch, twist, rotation, and the general ref form.
 
 local function handle_type1_line(line)
   local q, x, y, z, m, fname = parse_type1_line(line)
@@ -365,7 +384,7 @@ local function handle_type1_line(line)
   if try_named_dispatch(m, args) then
     return
   end
-  emit_twist_or_ref(m, args)
+  emit_general(m, args)
 end
 
 -- Types 2 through 5.
