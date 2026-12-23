@@ -67,6 +67,11 @@ The first line of an LDraw file is its description. It becomes
 `descr("Brick  2 x  4")`. A file without a description has no
 `descr` call.
 
+LeoCAD's groups become calls around what is in them:
+`0 !LEOCAD GROUP BEGIN Minifig #1` becomes
+`GROUP_BEGIN("Minifig #1")`, and `0 !LEOCAD GROUP END` becomes
+`GROUP_END()`.
+
 ## Runtime
 
 `compy/edgetest/ldraw.lua` owns LDraw tree traversal. It
